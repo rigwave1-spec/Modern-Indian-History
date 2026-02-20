@@ -54,35 +54,30 @@ export default function Quiz() {
   const [mode, setMode] = useState<"number" | "percent">("number");
   const [finished, setFinished] = useState(false);
 
-
   const completed = answers.filter((a) => a !== null).length;
   const progress = (completed / governors.length) * 100;
-  useEffect(() => {
-  if (completed === governors.length) {
-    setFinished(true);
-  }
-}, [completed]);
-
 
   useEffect(() => {
-  if (paused || finished) return;
+    if (completed === governors.length) setFinished(true);
+  }, [completed]);
 
-  if (timeLeft === 0) {
-    setFinished(true);
-    return;
-  }
+  useEffect(() => {
+    if (paused || finished) return;
 
-  const timer = setInterval(() => {
-    setTimeLeft((prev) => prev - 1);
-  }, 1000);
+    if (timeLeft === 0) {
+      setFinished(true);
+      return;
+    }
 
-  return () => clearInterval(timer);
-}, [paused, timeLeft, finished]);
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
 
+    return () => clearInterval(timer);
+  }, [paused, timeLeft, finished]);
 
   const handleSubmit = () => {
-  if (locked || paused || finished) return;
-
+    if (locked || paused || finished) return;
 
     const normalized = normalize(input);
 
@@ -110,24 +105,23 @@ export default function Quiz() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100 flex justify-center items-start py-12">
-      <div className="w-full max-w-5xl bg-white rounded-xl shadow-xl p-10">
+    <main className="min-h-screen bg-gray-100 flex justify-center items-start py-6 md:py-12">
+      <div className="w-full max-w-5xl bg-white rounded-xl shadow-lg p-6 md:p-10 mx-4">
 
         {/* HEADER */}
-        <h1 className="text-4xl font-extrabold mb-10 text-center tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-extrabold mb-10 text-center">
           <span className="text-orange-500">Governor-Generals</span>
           <span className="text-gray-800"> (Company Rule)</span>
         </h1>
 
         {/* TOP BAR */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-6">
 
-          <div className="text-lg font-semibold">
+          <div className="text-lg font-semibold text-center md:text-left">
             ⏱ {formatTime(timeLeft)}
           </div>
 
-          <div className="flex gap-3">
-
+          <div className="flex flex-wrap justify-center md:justify-start gap-3">
             <button
               onClick={() => setPaused(true)}
               className="px-4 py-2 rounded-md bg-orange-500 text-white hover:bg-orange-600 transition"
@@ -140,6 +134,7 @@ export default function Quiz() {
                 setAnswers(Array(governors.length).fill(null));
                 setTimeLeft(120);
                 setPaused(false);
+                setFinished(false);
               }}
               className="px-4 py-2 rounded-md bg-orange-100 text-orange-700 hover:bg-orange-200 transition"
             >
@@ -147,9 +142,7 @@ export default function Quiz() {
             </button>
 
             <button
-              onClick={() => {
-  setFinished(true);
-}}
+              onClick={() => setFinished(true)}
               className="px-4 py-2 rounded-md bg-orange-500 text-white hover:bg-orange-600 transition"
             >
               Finish
@@ -161,11 +154,9 @@ export default function Quiz() {
             >
               {locked ? "Unlock" : "Lock"}
             </button>
-
           </div>
 
-          <div className="flex items-center gap-4">
-
+          <div className="flex items-center justify-center md:justify-end gap-4">
             <select
               value={mode}
               onChange={(e) =>
@@ -182,7 +173,6 @@ export default function Quiz() {
                 ? `${completed}/${governors.length}`
                 : `${Math.round(progress)}%`}
             </div>
-
           </div>
         </div>
 
@@ -195,7 +185,7 @@ export default function Quiz() {
         </div>
 
         {/* INPUT */}
-        <div className="flex justify-center mb-10">
+        <div className="flex flex-col md:flex-row justify-center gap-3 mb-8">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
@@ -203,28 +193,27 @@ export default function Quiz() {
               if (e.key === "Enter") handleSubmit();
             }}
             placeholder="Type name in order"
-            className={`border rounded-l px-4 py-2 w-80 ${
+            className={`border px-4 py-2 w-full md:w-80 rounded-md md:rounded-l ${
               flashRed ? "bg-red-200" : ""
             }`}
           />
           <button
             onClick={handleSubmit}
-            className="bg-orange-500 text-white px-6 py-2 rounded-r hover:bg-orange-600 transition"
+            className="bg-orange-500 text-white px-6 py-2 rounded-md md:rounded-r hover:bg-orange-600 transition w-full md:w-auto"
           >
             Submit
           </button>
         </div>
 
         {/* GRID */}
-        <div className="grid grid-cols-2 gap-6 justify-items-center">
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {governors.map((gov, index) => (
             <div
               key={index}
-              className="flex items-center justify-between w-96 text-sm gap-4"
+              className="flex items-center justify-between gap-3 text-sm"
             >
               <div
-                className={`w-56 h-10 rounded-md border flex items-center justify-center font-medium transition ${
+                className={`flex-1 min-h-[38px] md:h-10 rounded-md border flex items-center justify-center font-medium transition ${
                   answers[index] === "green"
                     ? "bg-green-200 border-green-500 text-green-900"
                     : answers[index] === "yellow"
@@ -235,73 +224,62 @@ export default function Quiz() {
                 {answers[index] ? gov.display : ""}
               </div>
 
-              <div className="text-gray-500 w-28 text-right">
+              <div className="text-gray-500 text-xs md:text-sm whitespace-nowrap">
                 {gov.years}
               </div>
             </div>
           ))}
         </div>
-
       </div>
 
       {/* PAUSE OVERLAY */}
       {paused && (
-  <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
-    <div className="bg-white/90 backdrop-blur-lg rounded-2xl p-12 w-96 text-center shadow-2xl border border-white/40">
-
-      <h2 className="text-3xl font-bold mb-6 text-orange-500">
-        Paused
-      </h2>
-
-      <button
-        onClick={() => setPaused(false)}
-        className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition cursor-pointer active:scale-95"
-      >
-        Resume
-      </button>
-
-    </div>
-  </div>
-)}
-
-      {finished && (
-<div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
-<div className="bg-white/90 backdrop-blur-lg rounded-2xl p-12 w-96 text-center shadow-2xl border border-white/40">
-      <h2 className="text-3xl font-bold mb-6 text-orange-500">
-        Quiz Complete
-      </h2>
-
-      <div className="text-xl mb-4">
-        Score: {completed} / {governors.length}
-      </div>
-
-      <div className="text-lg mb-6">
-        {Math.round(progress)}%
-      </div>
-
-      {completed === governors.length && (
-        <div className="text-green-600 font-semibold mb-4">
-          Perfect Run.
+        <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
+          <div className="bg-white/90 rounded-2xl p-10 w-[90%] max-w-sm text-center shadow-2xl">
+            <h2 className="text-2xl font-bold mb-6 text-orange-500">
+              Paused
+            </h2>
+            <button
+              onClick={() => setPaused(false)}
+              className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition"
+            >
+              Resume
+            </button>
+          </div>
         </div>
       )}
 
-      <button
-        onClick={() => {
-          setAnswers(Array(governors.length).fill(null));
-          setTimeLeft(120);
-          setFinished(false);
-          setPaused(false);
-          setLocked(false);
-        }}
-        className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition"
-      >
-        Play Again
-      </button>
+      {/* FINISH MODAL */}
+      {finished && (
+        <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
+          <div className="bg-white/90 rounded-2xl p-10 w-[90%] max-w-sm text-center shadow-2xl">
+            <h2 className="text-2xl font-bold mb-6 text-orange-500">
+              Quiz Complete
+            </h2>
 
-    </div>
-  </div>
-)}
+            <div className="text-lg mb-2">
+              Score: {completed} / {governors.length}
+            </div>
 
+            <div className="mb-6">
+              {Math.round(progress)}%
+            </div>
+
+            <button
+              onClick={() => {
+                setAnswers(Array(governors.length).fill(null));
+                setTimeLeft(120);
+                setFinished(false);
+                setPaused(false);
+                setLocked(false);
+              }}
+              className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition"
+            >
+              Play Again
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
