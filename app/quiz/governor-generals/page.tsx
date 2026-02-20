@@ -250,36 +250,63 @@ export default function Quiz() {
       )}
 
       {/* FINISH MODAL */}
-      {finished && (
-        <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
-          <div className="bg-white/90 rounded-2xl p-10 w-[90%] max-w-sm text-center shadow-2xl">
-            <h2 className="text-2xl font-bold mb-6 text-orange-500">
-              Quiz Complete
-            </h2>
+     {finished && (
+  <div className="fixed inset-0 backdrop-blur-md bg-white/30 flex items-center justify-center z-50">
+    <div className="bg-white/95 rounded-2xl p-6 w-[95%] max-w-md shadow-2xl max-h-[85vh] overflow-y-auto">
 
-            <div className="text-lg mb-2">
-              Score: {completed} / {governors.length}
-            </div>
+      <h2 className="text-2xl font-bold mb-4 text-orange-500 text-center">
+        Quiz Complete
+      </h2>
 
-            <div className="mb-6">
-              {Math.round(progress)}%
-            </div>
-
-            <button
-              onClick={() => {
-                setAnswers(Array(governors.length).fill(null));
-                setTimeLeft(120);
-                setFinished(false);
-                setPaused(false);
-                setLocked(false);
-              }}
-              className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition"
-            >
-              Play Again
-            </button>
-          </div>
+      <div className="text-center mb-4">
+        <div className="text-lg font-semibold">
+          Score: {completed} / {governors.length}
         </div>
-      )}
+        <div className="text-sm text-gray-600">
+          {Math.round(progress)}%
+        </div>
+      </div>
+
+      <div className="border-t pt-4 space-y-2">
+        {governors.map((gov, index) => {
+          const userStatus = answers[index];
+
+          return (
+            <div
+              key={index}
+              className={`flex justify-between text-sm px-2 py-1 rounded ${
+                userStatus ? "bg-green-50" : "bg-red-50"
+              }`}
+            >
+              <span className={userStatus ? "text-green-700" : "text-red-700"}>
+                {gov.display}
+              </span>
+              <span className="text-gray-500">
+                {gov.years}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-6 text-center">
+        <button
+          onClick={() => {
+            setAnswers(Array(governors.length).fill(null));
+            setTimeLeft(120);
+            setFinished(false);
+            setPaused(false);
+            setLocked(false);
+          }}
+          className="px-6 py-3 bg-orange-500 text-white rounded-md hover:bg-orange-600 transition"
+        >
+          Play Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
     </main>
   );
 }
