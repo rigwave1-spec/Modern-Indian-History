@@ -25,7 +25,7 @@ function normalize(input: string) {
     .toLowerCase()
     .replace("lord", "")
     .replace("sir", "")
-    .replace(/\s+/g, "")
+    .replace(/\s+/g, " ")
     .trim();
 
   if (value.endsWith("i")) value = value.slice(0, -1) + "1";
@@ -82,9 +82,13 @@ export default function Quiz() {
     const normalized = normalize(input);
 
     const index = governors.findIndex(
-      (g, i) =>
-        normalize(g.match) === normalized && answers[i] === null
-    );
+  (g, i) =>
+    (
+      normalize(g.match) === normalized ||
+      normalize(g.display) === normalized
+    ) &&
+    answers[i] === null
+);
 
     if (index === -1) {
       setFlashRed(true);
@@ -117,7 +121,7 @@ export default function Quiz() {
         {/* TOP BAR */}
         <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-6 mb-6">
 
-          <div className="text-lg font-semibold text-center md:text-left">
+          <div className="text-lg font-bold text-gray-900 text-center md:text-left">
             ⏱ {formatTime(timeLeft)}
           </div>
 
@@ -162,7 +166,7 @@ export default function Quiz() {
               onChange={(e) =>
                 setMode(e.target.value as "number" | "percent")
               }
-              className="border px-3 py-1 rounded"
+              className="border border-gray-400 bg-white text-gray-900 font-medium px-3 py-1 rounded focus:outline-none focus:ring-2 focus:ring-orange-500"
             >
               <option value="number">Numerical</option>
               <option value="percent">Percentage</option>
@@ -193,9 +197,10 @@ export default function Quiz() {
               if (e.key === "Enter") handleSubmit();
             }}
             placeholder="Type name in order"
-            className={`border px-4 py-2 w-full md:w-80 rounded-md md:rounded-l ${
-              flashRed ? "bg-red-200" : ""
-            }`}
+            className={`border border-gray-400 text-gray-900 placeholder-gray-500
+px-4 py-2 w-full md:w-80 rounded-md md:rounded-l
+focus:outline-none focus:ring-2 focus:ring-orange-500
+${flashRed ? "bg-red-200" : "bg-white"}`}
           />
           <button
             onClick={handleSubmit}
